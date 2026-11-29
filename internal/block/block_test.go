@@ -1,40 +1,38 @@
 package sstmanager
 
-import "testing"
+import (
+	"bytes"
+	"testing"
+)
 
-func TestBlock_EncodeThenDecode(t *testing.T) {
-	b := block{
-		// "alice": "slop", 2 + 5 + 2 + 4 = 13
-		// "bob": "caveman", 2 + 3 + 2 + 7 = 14
+func TestBlock_EncodeThenDecode_Iterator(t *testing.T) {
+	builder := newBlockBuilder(4096)
+	builder.add([]byte("alice"), []byte("slop"))
+	builder.add([]byte("bob"), []byte("caveman"))
 
-		data: []byte{
-			0, 5, // key length
-			'a', 'l', 'i', 'c', 'e', // key
-			0, 4, // value length
-			's', 'l', 'o', 'p', // value
-
-			0, 3, // key length
-			'b', 'o', 'b', // key
-			0, 7, // value length
-			'c', 'a', 'v', 'e', 'm', 'a', 'n', // value
-		},
-		offsets: []uint16{0, 13},
-	}
-	got := decode(encode(b))
-	if !assertBlockEqual(b, got) {
+	block := builder.build()
+	got := decode(encode(block))
+	if !assertBlockEqual(t, block, got) {
 		t.Fatalf("blocks are not equal")
+	}
+
+	itr := newBlockIterator(block)
+	itr.seekToKey([]byte("bob"))
+
+	if !itr.isValid() {
+		t.Fatalf("invalid iterator")
+	}
+
+	if !bytes.Equal(itr.value(), []byte("caveman")) {
+		t.Fatalf("value are not equal, got %s", string(itr.value()))
 	}
 }
 
-func assertBlockEqual(a, b block) bool {
-	if len(a.data) != len(b.data) || len(a.offsets) != len(b.offsets) {
-		return false
-	}
+func assertBlockEqual(t *testing.T, a, b block) bool {
+	t.Helper()
 
-	for i := range len(a.data) {
-		if a.data[i] != b.data[i] {
-			return false
-		}
+	if len(a.offsets) != len(b.offsets) || !bytes.Equal(a.data, b.data) {
+		return false
 	}
 
 	for i := range len(a.offsets) {
