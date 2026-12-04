@@ -1,4 +1,4 @@
-package sstmanager
+package table
 
 import (
 	"bytes"
