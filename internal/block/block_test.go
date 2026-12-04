@@ -12,33 +12,38 @@ func TestBlock_EncodeThenDecode_Iterator(t *testing.T) {
 
 	block := builder.build()
 	got := decode(encode(block))
-	if !assertBlockEqual(t, block, got) {
+
+	assertBlockEqual(t, block, got)
+	assertBlocValue(t, block, []byte("alice"), []byte("slop"))
+	assertBlocValue(t, block, []byte("bob"), []byte("caveman"))
+}
+
+func assertBlockEqual(t *testing.T, a, b block) {
+	t.Helper()
+
+	if len(a.offsets) != len(b.offsets) || !bytes.Equal(a.data, b.data) {
 		t.Fatalf("blocks are not equal")
+
 	}
 
-	itr := newBlockIterator(block)
-	itr.seekToKey([]byte("bob"))
+	for i := range len(a.offsets) {
+		if a.offsets[i] != b.offsets[i] {
+			t.Fatalf("blocks are not equal")
+		}
+	}
+}
+
+func assertBlocValue(t *testing.T, b block, k, v []byte) {
+	t.Helper()
+
+	itr := newBlockIterator(b)
+	itr.seekToKey(k)
 
 	if !itr.isValid() {
 		t.Fatalf("invalid iterator")
 	}
 
-	if !bytes.Equal(itr.value(), []byte("caveman")) {
-		t.Fatalf("value are not equal, got %s", string(itr.value()))
+	if !bytes.Equal(itr.value(), v) {
+		t.Fatalf("expected %s, got %s", string(v), string(itr.value()))
 	}
-}
-
-func assertBlockEqual(t *testing.T, a, b block) bool {
-	t.Helper()
-
-	if len(a.offsets) != len(b.offsets) || !bytes.Equal(a.data, b.data) {
-		return false
-	}
-
-	for i := range len(a.offsets) {
-		if a.offsets[i] != b.offsets[i] {
-			return false
-		}
-	}
-	return true
 }
