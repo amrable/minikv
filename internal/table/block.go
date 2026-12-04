@@ -7,7 +7,7 @@ type block struct {
 	offsets []uint16
 }
 
-func decode(b []byte) block {
+func decodeBlock(b []byte) block {
 	count := int(binary.BigEndian.Uint16(b[len(b)-2:]))
 	offsetsStart := len(b) - 2 - count*2
 
@@ -23,7 +23,7 @@ func decode(b []byte) block {
 	}
 }
 
-func encode(b block) []byte {
+func encodeBlock(b block) []byte {
 	buf := make([]byte, 0, len(b.data)+2*len(b.offsets)+2)
 	buf = append(buf, b.data...)
 

@@ -11,7 +11,7 @@ func TestBlock_EncodeThenDecode_Iterator(t *testing.T) {
 	builder.add([]byte("bob"), []byte("caveman"))
 
 	block := builder.build()
-	got := decode(encode(block))
+	got := decodeBlock(encodeBlock(block))
 
 	assertBlockEqual(t, block, got)
 	assertBlocValue(t, block, []byte("alice"), []byte("slop"))
