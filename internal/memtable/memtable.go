@@ -50,7 +50,7 @@ func (m *MemtableManager) Delete(k string) (Tuple, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	m.current.put(Tuple{Key: k, Deleted: true})
+	m.current.put(Tuple{Key: k})
 	if m.current.size() > MAX_MEMTABLE_SIZE {
 		m.rotateLocked()
 	}

@@ -3,13 +3,11 @@ package memtable
 import (
 	"encoding/binary"
 	"errors"
-	"fmt"
 )
 
 type Tuple struct {
-	Key     string
-	Value   []byte
-	Deleted bool
+	Key   string
+	Value []byte
 }
 
 // NewTupleFromBytes decodes the first tuple in bytes. Any bytes after that
@@ -22,28 +20,24 @@ func NewTupleFromBytes(bytes []byte) (Tuple, error) {
 // DecodeTuple decodes the first tuple and returns the number of bytes consumed.
 func DecodeTuple(bytes []byte) (Tuple, int, error) {
 	t := Tuple{}
-	if len(bytes) < 9 {
+	if len(bytes) < 8 {
 		return t, 0, errors.New("decode tuple: header is incomplete")
 	}
-	if bytes[0] > 1 {
-		return t, 0, fmt.Errorf("decode tuple: invalid deleted flag %d", bytes[0])
-	}
-	keyLength := binary.BigEndian.Uint32(bytes[1:5])
-	valueLength := binary.BigEndian.Uint32(bytes[5:9])
-	totalLength := uint64(9) + uint64(keyLength) + uint64(valueLength)
+	keyLength := binary.BigEndian.Uint32(bytes[0:4])
+	valueLength := binary.BigEndian.Uint32(bytes[4:8])
+	totalLength := uint64(8) + uint64(keyLength) + uint64(valueLength)
 	if totalLength > uint64(len(bytes)) {
 		return t, 0, errors.New("decode tuple: payload is incomplete")
 	}
 
-	t.Deleted = bytes[0] == 1
-	keyEnd := 9 + int(keyLength)
+	keyEnd := 8 + int(keyLength)
 	valueEnd := keyEnd + int(valueLength)
-	t.Key = string(bytes[9:keyEnd])
+	t.Key = string(bytes[8:keyEnd])
 	t.Value = append([]byte(nil), bytes[keyEnd:valueEnd]...)
 	return t, int(totalLength), nil
 }
 
-// MarshalBinary encodes a tuple as a flag, two big-endian uint32 lengths, then the
+// MarshalBinary encodes a tuple as a two big-endian uint32 lengths, then the
 // key and value bytes.
 func (t Tuple) MarshalBinary() ([]byte, error) {
 	keyLength := len(t.Key)
@@ -52,12 +46,7 @@ func (t Tuple) MarshalBinary() ([]byte, error) {
 		return nil, errors.New("encode tuple: key or value exceeds uint32 length limit")
 	}
 
-	flag := byte(0)
-	if t.Deleted {
-		flag = 1
-	}
-	b := make([]byte, 0, 9+keyLength+valueLength)
-	b = append(b, flag)
+	b := make([]byte, 0, 8+keyLength+valueLength)
 	b = binary.BigEndian.AppendUint32(b, uint32(keyLength))
 	b = binary.BigEndian.AppendUint32(b, uint32(valueLength))
 	b = append(b, t.Key...)
