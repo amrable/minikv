@@ -50,7 +50,7 @@ func TestTable_BuildEncodeDecode_MultiBlock_WriteThenRead(t *testing.T) {
 	table := builder.build()
 	table.write(f)
 
-	newTable, err := newTable(path)
+	newTable, err := openTable(path)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,7 +19,7 @@ type table struct {
 	metaOffset uint32 // where meta starts
 }
 
-func newTable(path string) (table, error) {
+func openTable(path string) (table, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return table{}, err
@@ -27,20 +27,30 @@ func newTable(path string) (table, error) {
 
 	info, err := f.Stat()
 	if err != nil {
+		f.Close()
 		return table{}, err
 	}
 	if info.Size() < 4 {
+		f.Close()
 		return table{}, fmt.Errorf("SST too small")
 	}
 
 	footer := make([]byte, 4)
 	if _, err := f.ReadAt(footer, info.Size()-4); err != nil {
+		f.Close()
 		return table{}, err
 	}
 	metaOffset := binary.BigEndian.Uint32(footer)
 
+	if int64(metaOffset) > info.Size()-4 {
+		f.Close()
+		return table{}, fmt.Errorf("incorrect metaOffset")
+	}
 	metaBytes := make([]byte, info.Size()-4-int64(metaOffset))
-	f.ReadAt(metaBytes, int64(metaOffset))
+	if _, err = f.ReadAt(metaBytes, int64(metaOffset)); err != nil {
+		f.Close()
+		return table{}, err
+	}
 
 	return table{
 		f:          f,
@@ -55,8 +65,8 @@ func (t *table) Close() error {
 
 // readBlock parameter is 0-indexed
 func (t *table) readBlock(index int) (block, error) {
-	if index >= len(t.meta) {
-		panic("index out of bound")
+	if index < 0 || index >= len(t.meta) {
+		return block{}, fmt.Errorf("index out of bounds")
 	}
 	offset := t.meta[index].offset
 	var endOffset uint32
