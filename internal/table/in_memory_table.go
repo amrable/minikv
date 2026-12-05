@@ -11,31 +11,31 @@ type inMemoryTable struct {
 }
 
 func newInMemoryTableFromBytes(b []byte) inMemoryTable {
-	blocksEnd := int(binary.BigEndian.Uint16(b[len(b)-2:]))
+	blocksEnd := int(binary.BigEndian.Uint32(b[len(b)-4:]))
 	meta := make([]blockMetadata, 0)
 	metaItr := blocksEnd
-	for metaItr+2 <= len(b)-2 {
-		blockStart := binary.BigEndian.Uint16(b[metaItr : metaItr+2])
-		metaItr += 2
+	for metaItr+4 <= len(b)-4 {
+		blockStart := binary.BigEndian.Uint32(b[metaItr : metaItr+4])
+		metaItr += 4
 
-		if metaItr+2 > len(b)-2 {
+		if metaItr+2 > len(b)-4 {
 			panic("corrupted data")
 		}
 		firstKeyLength := int(binary.BigEndian.Uint16(b[metaItr : metaItr+2]))
 		metaItr += 2
 
-		if metaItr+firstKeyLength > len(b)-2 {
+		if metaItr+firstKeyLength > len(b)-4 {
 			panic("corrupted data")
 		}
 		firstKey := b[metaItr : metaItr+firstKeyLength]
 		metaItr += firstKeyLength
-		if metaItr+2 > len(b)-2 {
+		if metaItr+2 > len(b)-4 {
 			panic("corrupted data")
 		}
 		lastKLength := int(binary.BigEndian.Uint16(b[metaItr : metaItr+2]))
 		metaItr += 2
 
-		if metaItr+lastKLength > len(b)-2 {
+		if metaItr+lastKLength > len(b)-4 {
 			panic("corrupted data")
 		}
 		lastKey := b[metaItr : metaItr+lastKLength]
@@ -59,7 +59,7 @@ func (t inMemoryTable) encode() []byte {
 	buf = append(buf, t.data...)
 
 	for _, meta := range t.blocksMetadata {
-		buf = binary.BigEndian.AppendUint16(buf, meta.offset)
+		buf = binary.BigEndian.AppendUint32(buf, meta.offset)
 		buf = binary.BigEndian.AppendUint16(buf, uint16(len(meta.firstKey)))
 		buf = append(buf, meta.firstKey...)
 		buf = binary.BigEndian.AppendUint16(buf, uint16(len(meta.lastKey)))
@@ -67,7 +67,7 @@ func (t inMemoryTable) encode() []byte {
 	}
 
 	// offset
-	buf = binary.BigEndian.AppendUint16(buf, uint16(len(t.data)))
+	buf = binary.BigEndian.AppendUint32(buf, uint32(len(t.data)))
 	return buf
 }
 

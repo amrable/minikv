@@ -51,7 +51,7 @@ func (tb *tableBuilder) resetBlock() {
 	blockMetaData := blockMetadata{
 		firstKey: tb.currentFirst,
 		lastKey:  tb.currentlast,
-		offset:   uint16(len(tb.table.data)),
+		offset:   uint32(len(tb.table.data)),
 	}
 
 	tb.table.data = append(tb.table.data, encodeBlock(tb.blockBuilder.build())...)
