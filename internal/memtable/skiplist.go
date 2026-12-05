@@ -16,7 +16,8 @@ type List struct {
 }
 
 type node struct {
-	tuple   Tuple
+	Key     string
+	Value   []byte
 	forward []*node
 }
 
@@ -28,24 +29,26 @@ func NewList() *List {
 	return &List{head: newNode()}
 }
 
-func (l *List) put(t Tuple) {
+func (l *List) put(Key string, Value []byte) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
 	update := make([]*node, MAX_LEVEL)
 	curr := l.head
 	for level := MAX_LEVEL - 1; level >= 0; level-- {
-		for curr.forward[level] != nil && t.Key > curr.forward[level].tuple.Key {
+		for curr.forward[level] != nil && Key > curr.forward[level].Key {
 			curr = curr.forward[level]
 		}
 		update[level] = curr
 	}
-	if curr.forward[0] != nil && curr.forward[0].tuple.Key == t.Key {
-		curr.forward[0].tuple = cloneTuple(t)
+	if curr.forward[0] != nil && curr.forward[0].Key == Key {
+		curr.forward[0].Key = Key
+		curr.forward[0].Value = append([]byte(nil), Value...)
 		return
 	}
 	n := newNode()
-	n.tuple = cloneTuple(t)
+	n.Key = Key
+	n.Value = append([]byte(nil), Value...)
 	for level := range MAX_LEVEL {
 		n.forward[level] = update[level].forward[level]
 		update[level].forward[level] = n
@@ -63,15 +66,10 @@ func (l *List) size() int {
 	curr := l.head
 	for curr != nil {
 		s += int(unsafe.Sizeof(node{})) +
-			len(curr.tuple.Key) +
-			len(curr.tuple.Value) +
+			len(curr.Key) +
+			len(curr.Value) +
 			len(curr.forward)*int(unsafe.Sizeof((*node)(nil)))
 		curr = curr.forward[0]
 	}
 	return s
-}
-
-func cloneTuple(t Tuple) Tuple {
-	t.Value = append([]byte(nil), t.Value...)
-	return t
 }

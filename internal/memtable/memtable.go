@@ -19,26 +19,24 @@ func New() *MemtableManager {
 	}
 }
 
-func (m *MemtableManager) Put(t Tuple) (Tuple, bool) {
+func (m *MemtableManager) Put(k string, v []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	m.current.put(t)
+	m.current.put(k, v)
 	if m.current.size() > MAX_MEMTABLE_SIZE {
 		m.rotateLocked()
 	}
-	return Tuple{}, false
 }
 
-func (m *MemtableManager) Delete(k string) (Tuple, bool) {
+func (m *MemtableManager) Delete(k string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	m.current.put(Tuple{Key: k})
+	m.current.put(k, nil)
 	if m.current.size() > MAX_MEMTABLE_SIZE {
 		m.rotateLocked()
 	}
-	return Tuple{}, false
 }
 
 func (m *MemtableManager) rotateLocked() {
