@@ -14,8 +14,8 @@ func TestBlock_EncodeThenDecode_Iterator(t *testing.T) {
 	got := decodeBlock(encodeBlock(block))
 
 	assertBlockEqual(t, block, got)
-	assertBlocValue(t, block, []byte("alice"), []byte("slop"))
-	assertBlocValue(t, block, []byte("bob"), []byte("caveman"))
+	assertBlockValue(t, block, []byte("alice"), []byte("slop"))
+	assertBlockValue(t, block, []byte("bob"), []byte("caveman"))
 }
 
 func assertBlockEqual(t *testing.T, a, b block) {
@@ -33,7 +33,7 @@ func assertBlockEqual(t *testing.T, a, b block) {
 	}
 }
 
-func assertBlocValue(t *testing.T, b block, k, v []byte) {
+func assertBlockValue(t *testing.T, b block, k, v []byte) {
 	t.Helper()
 
 	itr := newBlockIterator(b)

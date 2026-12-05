@@ -2,6 +2,8 @@ package table
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -29,6 +31,41 @@ func TestTable_BuildEncodeDecode_MultiBlock(t *testing.T) {
 	got := newInMemoryTableFromBytes(buf.Bytes())
 
 	assertTableEqual(t, table, got)
+}
+
+func TestTable_BuildEncodeDecode_MultiBlock_WriteThenRead(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "table.sst")
+
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+
+	builder := newTableBuilder((1 << 28), (1 << 0))
+	builder.add([]byte("alice"), []byte("slop"))
+	builder.add([]byte("bob"), []byte("caveman"))
+
+	table := builder.build()
+	table.write(f)
+
+	newTable, err := newTable(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	b, err := newTable.readBlock(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertBlockValue(t, b, []byte("alice"), []byte("slop"))
+
+	b, err = newTable.readBlock(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertBlockValue(t, b, []byte("bob"), []byte("caveman"))
 }
 
 func assertTableEqual(t *testing.T, a, b inMemoryTable) {

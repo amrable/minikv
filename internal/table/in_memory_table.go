@@ -12,45 +12,9 @@ type inMemoryTable struct {
 
 func newInMemoryTableFromBytes(b []byte) inMemoryTable {
 	blocksEnd := int(binary.BigEndian.Uint32(b[len(b)-4:]))
-	meta := make([]blockMetadata, 0)
-	metaItr := blocksEnd
-	for metaItr+4 <= len(b)-4 {
-		blockStart := binary.BigEndian.Uint32(b[metaItr : metaItr+4])
-		metaItr += 4
-
-		if metaItr+2 > len(b)-4 {
-			panic("corrupted data")
-		}
-		firstKeyLength := int(binary.BigEndian.Uint16(b[metaItr : metaItr+2]))
-		metaItr += 2
-
-		if metaItr+firstKeyLength > len(b)-4 {
-			panic("corrupted data")
-		}
-		firstKey := b[metaItr : metaItr+firstKeyLength]
-		metaItr += firstKeyLength
-		if metaItr+2 > len(b)-4 {
-			panic("corrupted data")
-		}
-		lastKLength := int(binary.BigEndian.Uint16(b[metaItr : metaItr+2]))
-		metaItr += 2
-
-		if metaItr+lastKLength > len(b)-4 {
-			panic("corrupted data")
-		}
-		lastKey := b[metaItr : metaItr+lastKLength]
-		metaItr += lastKLength
-
-		meta = append(meta, blockMetadata{
-			offset:   blockStart,
-			firstKey: firstKey,
-			lastKey:  lastKey,
-		})
-	}
-
 	return inMemoryTable{
 		data:           b[:blocksEnd],
-		blocksMetadata: meta,
+		blocksMetadata: metaDataFromBytes(b[blocksEnd : len(b)-4]),
 	}
 }
 
@@ -86,4 +50,43 @@ func (t inMemoryTable) write(out io.Writer) error {
 	}
 
 	return nil
+}
+
+func metaDataFromBytes(b []byte) []blockMetadata {
+	meta := make([]blockMetadata, 0)
+	metaItr := 0
+	for metaItr+4 <= len(b) {
+		blockStart := binary.BigEndian.Uint32(b[metaItr : metaItr+4])
+		metaItr += 4
+
+		if metaItr+2 > len(b) {
+			panic("corrupted data")
+		}
+		firstKeyLength := int(binary.BigEndian.Uint16(b[metaItr : metaItr+2]))
+		metaItr += 2
+
+		if metaItr+firstKeyLength > len(b) {
+			panic("corrupted data")
+		}
+		firstKey := b[metaItr : metaItr+firstKeyLength]
+		metaItr += firstKeyLength
+		if metaItr+2 > len(b) {
+			panic("corrupted data")
+		}
+		lastKLength := int(binary.BigEndian.Uint16(b[metaItr : metaItr+2]))
+		metaItr += 2
+
+		if metaItr+lastKLength > len(b) {
+			panic("corrupted data")
+		}
+		lastKey := b[metaItr : metaItr+lastKLength]
+		metaItr += lastKLength
+
+		meta = append(meta, blockMetadata{
+			offset:   blockStart,
+			firstKey: firstKey,
+			lastKey:  lastKey,
+		})
+	}
+	return meta
 }
