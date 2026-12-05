@@ -19,7 +19,7 @@ func New() *MemtableManager {
 	}
 }
 
-func (m *MemtableManager) Put(k string, v []byte) {
+func (m *MemtableManager) Put(k, v []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -29,7 +29,7 @@ func (m *MemtableManager) Put(k string, v []byte) {
 	}
 }
 
-func (m *MemtableManager) Delete(k string) {
+func (m *MemtableManager) Delete(k []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 

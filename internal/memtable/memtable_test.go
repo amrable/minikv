@@ -12,7 +12,7 @@ func Test_Memtable(t *testing.T) {
 
 	k := []byte("alice")
 	v := []byte("slop")
-	m.Put(string(k), v)
+	m.Put(k, v)
 
 	itrs := m.Iterators()
 	itr := itrs[0]

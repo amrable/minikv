@@ -2,6 +2,8 @@
 // iterator merger can later use them for assemblying query results
 package memtable
 
+import "bytes"
+
 type Iterator struct {
 	l *List
 	n *node
@@ -51,7 +53,7 @@ func (itr *Iterator) Seek(target []byte) {
 
 	curr := itr.l.head
 	for i := MAX_LEVEL - 1; i >= 0; i-- {
-		for curr.forward[i] != nil && string(target) > curr.forward[i].Key {
+		for curr.forward[i] != nil && bytes.Compare(curr.forward[i].Key, target) == -1 {
 			curr = curr.forward[i]
 		}
 	}
