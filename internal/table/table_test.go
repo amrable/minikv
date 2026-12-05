@@ -33,7 +33,7 @@ func TestTable_BuildEncodeDecode_MultiBlock(t *testing.T) {
 	assertTableEqual(t, table, got)
 }
 
-func TestTable_BuildEncodeDecode_MultiBlock_WriteThenRead(t *testing.T) {
+func TestTable_BuildEncodeDecode_MultiBlock_WriteThenSeek(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "table.sst")
 
@@ -55,17 +55,27 @@ func TestTable_BuildEncodeDecode_MultiBlock_WriteThenRead(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	b, err := newTable.readBlock(0)
+	tableItr, err := newTableIterator(&newTable)
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertBlockValue(t, b, []byte("alice"), []byte("slop"))
+	tableItr.seekToKey([]byte("alice"))
+	v := tableItr.value()
+	if !bytes.Equal(v, []byte("slop")) {
+		t.Fatal("not equal values")
+	}
 
-	b, err = newTable.readBlock(1)
-	if err != nil {
-		t.Fatal(err)
+	tableItr.next()
+	v = tableItr.value()
+
+	if !bytes.Equal(v, []byte("caveman")) {
+		t.Fatal("not equal values")
 	}
-	assertBlockValue(t, b, []byte("bob"), []byte("caveman"))
+
+	tableItr.next()
+	if tableItr.isValid() {
+		t.Fatal("iterator should be invalid")
+	}
 }
 
 func assertTableEqual(t *testing.T, a, b inMemoryTable) {
