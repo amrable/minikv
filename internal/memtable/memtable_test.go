@@ -1,17 +1,24 @@
 package memtable_test
 
 import (
-	"fmt"
+	"bytes"
 	"testing"
 
 	"github.com/amrable/minikv/internal/memtable"
 )
 
-func TestXxx(t *testing.T) {
+func Test_Memtable(t *testing.T) {
 	m := memtable.New()
 
-	m.Put(memtable.Tuple{Key: "key", Value: []byte("value")})
+	k := "alice"
+	v := []byte("slop")
+	m.Put(memtable.Tuple{Key: k, Value: v})
 
-	got, _ := m.Get("key")
-	fmt.Printf("%+v\n", string(got.Value))
+	itrs := m.Iterators()
+	itr := itrs[0]
+	itr.Seek(k)
+	got := itr.Value()
+	if !bytes.Equal(got, v) {
+		t.Fatalf("expected %s, got %s", v, got)
+	}
 }

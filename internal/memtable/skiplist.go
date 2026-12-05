@@ -15,17 +15,6 @@ type List struct {
 	head *node
 }
 
-type Iterator struct {
-	n *node
-}
-
-func (i *Iterator) Next() Iterator {
-	if i.n.forward[0] != nil {
-		return Iterator{i.n.forward[0]}
-	}
-	return Iterator{}
-}
-
 type node struct {
 	tuple   Tuple
 	forward []*node
@@ -37,24 +26,6 @@ func newNode() *node {
 
 func NewList() *List {
 	return &List{head: newNode()}
-}
-
-// returns highest key >= query
-func (l *List) getIterator(query string) (Iterator, bool) {
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-
-	curr := l.head
-	for i := MAX_LEVEL - 1; i >= 0; i-- {
-		for curr.forward[i] != nil && query > curr.forward[i].tuple.Key {
-			curr = curr.forward[i]
-		}
-	}
-	curr = curr.forward[0]
-	if curr == nil {
-		return Iterator{}, false
-	}
-	return Iterator{curr}, true
 }
 
 func (l *List) put(t Tuple) {
