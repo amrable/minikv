@@ -2,21 +2,21 @@ package table
 
 import "bytes"
 
-type tableIterator struct {
+type Iterator struct {
 	table         *table
 	blockIterator *blockIterator
 	blockIdx      int
 }
 
-func newTableIterator(table *table) (*tableIterator, error) {
-	itr := &tableIterator{table: table}
+func NewTableIterator(table *table) (*Iterator, error) {
+	itr := &Iterator{table: table}
 	if err := itr.seekToFirst(); err != nil {
 		return nil, err
 	}
 	return itr, nil
 }
 
-func (it *tableIterator) seekToFirst() error {
+func (it *Iterator) seekToFirst() error {
 	if len(it.table.meta) == 0 {
 		it.blockIterator = nil
 		return nil
@@ -25,26 +25,26 @@ func (it *tableIterator) seekToFirst() error {
 	return it.setBlock(0)
 }
 
-func (it *tableIterator) key() []byte {
-	if !it.isValid() {
+func (it *Iterator) Key() []byte {
+	if !it.IsValid() {
 		return nil
 	}
 	return it.blockIterator.key()
 }
 
-func (it *tableIterator) value() []byte {
-	if !it.isValid() {
+func (it *Iterator) Value() []byte {
+	if !it.IsValid() {
 		return nil
 	}
 	return it.blockIterator.value()
 }
 
-func (it *tableIterator) isValid() bool {
+func (it *Iterator) IsValid() bool {
 	return it.blockIterator != nil && it.blockIterator.isValid()
 }
 
-func (it *tableIterator) next() error {
-	if !it.isValid() {
+func (it *Iterator) Next() error {
+	if !it.IsValid() {
 		return nil
 	}
 
@@ -59,7 +59,7 @@ func (it *tableIterator) next() error {
 	return nil
 }
 
-func (it *tableIterator) setBlock(idx int) error {
+func (it *Iterator) setBlock(idx int) error {
 	b, err := it.table.readBlock(idx)
 	if err != nil {
 		return err
@@ -70,7 +70,7 @@ func (it *tableIterator) setBlock(idx int) error {
 	return nil
 }
 
-func (it *tableIterator) seekToKey(target []byte) error {
+func (it *Iterator) Seek(target []byte) error {
 	if len(it.table.meta) == 0 {
 		it.blockIterator = nil
 		return nil

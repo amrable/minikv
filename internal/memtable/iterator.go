@@ -45,13 +45,13 @@ func (itr *Iterator) Next() error {
 	return nil
 }
 
-func (itr *Iterator) Seek(query string) {
+func (itr *Iterator) Seek(target []byte) {
 	itr.l.mu.RLock()
 	defer itr.l.mu.RUnlock()
 
 	curr := itr.l.head
 	for i := MAX_LEVEL - 1; i >= 0; i-- {
-		for curr.forward[i] != nil && query > curr.forward[i].tuple.Key {
+		for curr.forward[i] != nil && string(target) > curr.forward[i].tuple.Key {
 			curr = curr.forward[i]
 		}
 	}

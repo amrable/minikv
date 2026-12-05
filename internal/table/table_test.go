@@ -55,25 +55,25 @@ func TestTable_BuildEncodeDecode_MultiBlock_WriteThenSeek(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	tableItr, err := newTableIterator(&newTable)
+	tableItr, err := NewTableIterator(&newTable)
 	if err != nil {
 		t.Fatal(err)
 	}
-	tableItr.seekToKey([]byte("alice"))
-	v := tableItr.value()
+	tableItr.Seek([]byte("alice"))
+	v := tableItr.Value()
 	if !bytes.Equal(v, []byte("slop")) {
 		t.Fatal("not equal values")
 	}
 
-	tableItr.next()
-	v = tableItr.value()
+	tableItr.Next()
+	v = tableItr.Value()
 
 	if !bytes.Equal(v, []byte("caveman")) {
 		t.Fatal("not equal values")
 	}
 
-	tableItr.next()
-	if tableItr.isValid() {
+	tableItr.Next()
+	if tableItr.IsValid() {
 		t.Fatal("iterator should be invalid")
 	}
 }

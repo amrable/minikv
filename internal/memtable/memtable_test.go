@@ -10,9 +10,9 @@ import (
 func Test_Memtable(t *testing.T) {
 	m := memtable.New()
 
-	k := "alice"
+	k := []byte("alice")
 	v := []byte("slop")
-	m.Put(memtable.Tuple{Key: k, Value: v})
+	m.Put(memtable.Tuple{Key: string(k), Value: v})
 
 	itrs := m.Iterators()
 	itr := itrs[0]
