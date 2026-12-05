@@ -1,23 +1,12 @@
 package table
 
-type blockMetadata struct {
-	firstKey []byte
-	lastKey  []byte
-	offset   uint16
-}
-
-type table struct {
-	data           []byte
-	blocksMetadata []blockMetadata
-}
-
 type tableBuilder struct {
 	blockBuilder blockBuilder
 
 	currentFirst []byte
 	currentlast  []byte
 
-	table table
+	table inMemoryTable
 
 	targetSize      int
 	blockTargetSize int
@@ -51,7 +40,7 @@ func (tb *tableBuilder) estimatedSize() int {
 	return len(tb.table.data)
 }
 
-func (tb *tableBuilder) build() table {
+func (tb *tableBuilder) build() inMemoryTable {
 	if !tb.blockBuilder.isEmpty() {
 		tb.resetBlock()
 	}

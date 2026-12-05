@@ -11,7 +11,9 @@ func TestTable_BuildEncodeDecode(t *testing.T) {
 	builder.add([]byte("bob"), []byte("caveman"))
 
 	table := builder.build()
-	got := decode(encode(table))
+	var buf bytes.Buffer
+	table.write(&buf)
+	got := newInMemoryTableFromBytes(buf.Bytes())
 
 	assertTableEqual(t, table, got)
 }
@@ -22,12 +24,14 @@ func TestTable_BuildEncodeDecode_MultiBlock(t *testing.T) {
 	builder.add([]byte("bob"), []byte("caveman"))
 
 	table := builder.build()
-	got := decode(encode(table))
+	var buf bytes.Buffer
+	table.write(&buf)
+	got := newInMemoryTableFromBytes(buf.Bytes())
 
 	assertTableEqual(t, table, got)
 }
 
-func assertTableEqual(t *testing.T, a, b table) {
+func assertTableEqual(t *testing.T, a, b inMemoryTable) {
 	t.Helper()
 
 	if len(a.blocksMetadata) != len(b.blocksMetadata) || !bytes.Equal(a.data, b.data) {
